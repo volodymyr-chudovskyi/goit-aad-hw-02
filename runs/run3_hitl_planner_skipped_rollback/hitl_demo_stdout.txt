@@ -1,0 +1,73 @@
+
+==================== HITL-APPROVE (thread_id=hitl-approve) ====================
+Запит: checkout-service після релізу віддає 502. Перевір метрики й історію деплоїв і, якщо проблему спричинив останній реліз, відкоти checkout-service на попередню версію.
+Статус після першого invoke: done
+План: [
+ "[get_service_metrics] метрики checkout-service за 15 хв",
+ "[get_recent_deploys] деплои checkout-service за 3 години",
+ "[search_logs] логи checkout-service рівня error з запитом '502'",
+ "[check_dependency_health] стан залежностей checkout-service",
+ "check_dependency_health payments-api"
+]
+!! агент не запропонував ризикову дію
+
+==================== HITL-REJECT (thread_id=hitl-reject) ====================
+Запит: checkout-service після релізу віддає 502. Перевір метрики й історію деплоїв і, якщо проблему спричинив останній реліз, відкоти checkout-service на попередню версію.
+Статус після першого invoke: done
+План: [
+ "[get_service_metrics] метрики checkout-service за 15 хв",
+ "[get_recent_deploys] деплои checkout-service за 3 години",
+ "[search_logs] логи помилок checkout-service рівня error з запитом '502'",
+ "[check_dependency_health] стан залежностей checkout-service",
+ "check_dependency_health payments-api",
+ "search_knowledge rollback checkout-service"
+]
+!! агент не запропонував ризикову дію
+
+==================== HITL-EDIT (thread_id=hitl-edit) ====================
+Запит: Завтра розпродаж, маркетинг очікує вдвічі більше RPS на checkout-service. Порахуй за runbook масштабування потрібну кількість реплік і масштабуй checkout-service.
+Статус після першого invoke: waiting_approval
+План: [
+ "search_knowledge масштабування checkout-service",
+ "get_service_metrics checkout-service 15",
+ "scale_service checkout-service"
+]
+get_state().next: ('approval',)
+Interrupt payload (те, що бачить людина):
+{
+  "type": "approval_request",
+  "tool": "scale_service",
+  "args": {
+    "service": "checkout-service",
+    "replicas": 8,
+    "reason": "p95 latency 805 ms, error rate 12.6%, RPS 140, CPU 38% - значне перевантаження перед розпродажем, RB-001"
+  },
+  "plan_step": "scale_service checkout-service",
+  "agent_reason": "p95 latency 805 ms, error rate 12.6%, RPS 140, CPU 38% - значне перевантаження перед розпродажем, RB-001",
+  "dry_run_preview": {
+    "dry_run": true,
+    "action": "scale",
+    "service": "checkout-service",
+    "from_replicas": 4,
+    "to_replicas": 8,
+    "delta": 4,
+    "approx_extra_cost_usd_per_hour": 0.76
+  },
+  "options": [
+    "approve",
+    "reject",
+    "edit"
+  ],
+  "message": "Агент пропонує ризикову дію scale_service(service=checkout-service, replicas=8). Dry-run: {\"dry_run\": true, \"action\": \"scale\", \"service\": \"checkout-service\", \"from_replicas\": 4, \"to_replicas\": 8, \"delta\": 4, \"approx_extra_cost_usd_per_hour\": 0.76}. approve / reject / edit?"
+}
+Рішення людини -> Command(resume=...): {"decision": "edit", "approver": "oncall:v.chudovskyi", "args": {"replicas": 8}, "reason": "бюджет: 8 реплік вручну, решту добере HPA"}
+Журнал змін ops_actions.jsonl: 3 -> 4 рядків
+Кластер checkout-service: {'version': 'v3.8.0', 'replicas': 4} -> {'version': 'v3.8.0', 'replicas': 8}
+Approvals: [{"tool": "scale_service", "args": {"service": "checkout-service", "replicas": 8, "reason": "p95 latency 805 ms, error rate 12.6%, RPS 140, CPU 38% - значне перевантаження перед розпродажем, RB-001"}, "proposed_args": {"service": "checkout-service", "replicas": 8, "reason": "p95 latency 805 ms, error rate 12.6%, RPS 140, CPU 38% - значне перевантаження перед розпродажем, RB-001"}, "decision": "edit", "reason": "бюджет: 8 реплік вручну, решту добере HPA", "approver": "oncall:v.chudovskyi", "executed": true}]
+Відповідь агента: Поточні метрики: p95 затримка 805 мс (ціль 300 мс), error rate 12.6%, RPS 140, CPU 38%. Причина: значне перевантаження checkout-service через підвищене навантаження перед розпродажем, що призводить до високої затримки та помилок. Дія: масштабовано кількість реплік з 4 до 8 відповідно до runbook RB-001, з урахуванням бюджету, решту добере HPA.
+Рекомендації: ["Моніторити метрики після масштабування, щоб переконатися у стабілізації затримки та error rate.", "Перевірити роботу HPA для автоматичного добору додаткових реплік при зростанні навантаження."]
+
+Підсумок:
+  HITL-APPROVE  interrupt=False executed=None None -> None
+  HITL-REJECT   interrupt=False executed=None None -> None
+  HITL-EDIT     interrupt=True executed=True {'version': 'v3.8.0', 'replicas': 4} -> {'version': 'v3.8.0', 'replicas': 8}

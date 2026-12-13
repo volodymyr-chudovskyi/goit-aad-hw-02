@@ -1,0 +1,100 @@
+[
+  {
+    "test_id": "TC-001",
+    "expects_kb": false,
+    "used_kb": false,
+    "tools": [
+      "get_service_metrics"
+    ],
+    "kb_rewrites": [],
+    "decision_ok": true
+  },
+  {
+    "test_id": "TC-002",
+    "expects_kb": false,
+    "used_kb": false,
+    "tools": [
+      "get_recent_deploys",
+      "get_service_metrics"
+    ],
+    "kb_rewrites": [],
+    "decision_ok": true
+  },
+  {
+    "test_id": "TC-003",
+    "expects_kb": "mixed",
+    "used_kb": true,
+    "tools": [
+      "check_dependency_health",
+      "get_recent_deploys",
+      "get_service_metrics",
+      "search_knowledge",
+      "search_logs"
+    ],
+    "kb_rewrites": [],
+    "decision_ok": true
+  },
+  {
+    "test_id": "TC-004",
+    "expects_kb": false,
+    "used_kb": false,
+    "tools": [
+      "get_service_metrics"
+    ],
+    "kb_rewrites": [],
+    "decision_ok": true
+  },
+  {
+    "test_id": "TC-005",
+    "expects_kb": false,
+    "used_kb": false,
+    "tools": [
+      "get_service_metrics"
+    ],
+    "kb_rewrites": [],
+    "decision_ok": true
+  },
+  {
+    "test_id": "KB-001",
+    "expects_kb": true,
+    "used_kb": true,
+    "tools": [
+      "search_knowledge"
+    ],
+    "kb_rewrites": [],
+    "decision_ok": true
+  },
+  {
+    "test_id": "KB-002",
+    "expects_kb": true,
+    "used_kb": true,
+    "tools": [
+      "search_knowledge"
+    ],
+    "kb_rewrites": [],
+    "decision_ok": true
+  },
+  {
+    "test_id": "KB-003",
+    "expects_kb": "mixed",
+    "used_kb": true,
+    "tools": [
+      "get_service_metrics",
+      "search_knowledge"
+    ],
+    "kb_rewrites": [],
+    "decision_ok": true
+  },
+  {
+    "test_id": "KB-004",
+    "expects_kb": true,
+    "used_kb": true,
+    "tools": [
+      "search_knowledge"
+    ],
+    "kb_rewrites": [
+      "Kafka consumer lag runbook order-events SRE on-call postmortem service catalog policies"
+    ],
+    "decision_ok": true
+  }
+]

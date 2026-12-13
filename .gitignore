@@ -1,0 +1,10 @@
+.env
+.env.*
+__pycache__/
+.venv/
+.pytest_cache/
+# індекс ChromaDB перебудовується командою `python knowledge.py --rebuild`
+chroma_db/
+# WAL-файли SQLite (сам agent_state.db комітиться як артефакт)
+*.db-wal
+*.db-shm

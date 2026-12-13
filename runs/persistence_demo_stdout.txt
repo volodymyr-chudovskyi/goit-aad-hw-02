@@ -1,0 +1,67 @@
+$ python persistence_demo.py crash   # exit code 137
+[crash] pid=77247 thread_id=persist-001
+[crash] вузол завершено: planner
+[crash] вузол завершено: executor
+[crash] вузол завершено: replanner
+[crash] вузол завершено: executor
+[crash] стан у checkpoint перед падінням:
+{
+  "thread_id": "persist-001",
+  "query": "Після обіднього релізу почав падати checkout — клієнти отримують 502. Знайди причину і запропонуй, що робити черговому прямо зараз.",
+  "next": [
+    "replanner"
+  ],
+  "checkpoint_id": "1f1f7347-21c9-606c-8004-d1f7edc9a86f",
+  "checkpoints_in_history": 6,
+  "plan": [
+    "get_service_metrics checkout-service за 15 хв",
+    "search_knowledge \"checkout-service інцидент 502 post-deploy\"",
+    "get_recent_deploys checkout-service за 3 години",
+    "search_logs checkout-service error \"502\"",
+    "check_dependency_health checkout-service"
+  ],
+  "current_step": 2,
+  "results": [
+    "Крок 1 (get_service_metrics checkout-service за 15 хв): За останні 15 хвилин сервіс checkout-service показав підвищений рівень помилок — 12.6%, при цьому 99-й п",
+    "Крок 2 (search_knowledge \"checkout-service інцидент 502 post-deploy\"): Знайдено релевантний документ RB-101, який описує інциденти 502 у checkout-service. Помил"
+  ],
+  "completed": false,
+  "has_final": false
+}
+[crash] os._exit(137) — імітація падіння процесу посеред плану
+
+$ python persistence_demo.py resume   # exit code 0
+[resume] pid=77388 — відкриваю agent_state.db, thread_id=persist-001
+[resume] відновлений стан:
+{
+  "thread_id": "persist-001",
+  "query": "Після обіднього релізу почав падати checkout — клієнти отримують 502. Знайди причину і запропонуй, що робити черговому прямо зараз.",
+  "next": [
+    "replanner"
+  ],
+  "checkpoint_id": "1f1f7347-21c9-606c-8004-d1f7edc9a86f",
+  "checkpoints_in_history": 6,
+  "plan": [
+    "get_service_metrics checkout-service за 15 хв",
+    "search_knowledge \"checkout-service інцидент 502 post-deploy\"",
+    "get_recent_deploys checkout-service за 3 години",
+    "search_logs checkout-service error \"502\"",
+    "check_dependency_health checkout-service"
+  ],
+  "current_step": 2,
+  "results": [
+    "Крок 1 (get_service_metrics checkout-service за 15 хв): За останні 15 хвилин сервіс checkout-service показав підвищений рівень помилок — 12.6%, при цьому 99-й п",
+    "Крок 2 (search_knowledge \"checkout-service інцидент 502 post-deploy\"): Знайдено релевантний документ RB-101, який описує інциденти 502 у checkout-service. Помил"
+  ],
+  "completed": false,
+  "has_final": false
+}
+[resume] завершено: виконано кроків 3/5, llm_calls у цьому процесі=5
+[resume] відповідь: Рівень помилок 502 у checkout-service становить 12.6%, 99-й процентиль latency — 812 мс, навантаження 140 RPS, CPU 38%. Причина — зміна таймауту HTTP-запитів до payments-api з 5000 мс до 800 мс та вимкнення retries у релізі v3.8.0, що призвело до таймаутів upstream і помилок 502. Рекомендовано rollback на версію v3.7.2 для стабілізації (RB-102).
+
+$ python persistence_demo.py threads   # exit code 0
+[threads] persist-001: {"query": "Після обіднього релізу почав падати checkout — клієнти отримують 502. Знайди причину і запропонуй, що робити черговому прямо зараз.", "current_step": 3, "checkpoints_in_history": 10}
+[threads] persist-002: {"query": "Яка error rate у payments-api за останні 15 хвилин?", "current_step": 1, "checkpoints_in_history": 6}
+[threads] відповідь persist-002: Error rate сервісу payments-api за останні 15 хвилин становить 0.42%. Середня латентність: 180 мс (95-й процентиль), 1250 мс (99-й процентиль). Завантаження CPU 41%, обробляється близько 310 запитів/сек.
+[threads] невідомий thread_id -> порожній стан: True
+[threads] thread_id у agent_state.db: [('eval-KB-001-1797192166', 6), ('eval-KB-001-1797192466', 6), ('eval-KB-001-1797193695', 6), ('eval-KB-002-1797192173', 8), ('eval-KB-002-1797192474', 8), ('eval-KB-002-1797193703', 8), ('eval-KB-003-1797192187', 8), ('eval-KB-003-1797192490', 8), ('eval-KB-003-1797193722', 8), ('eval-KB-004-1797192200', 6), ('eval-KB-004-1797192504', 6), ('eval-KB-004-1797193737', 6), ('eval-TC-001-1797192080', 6), ('eval-TC-001-1797192370', 6), ('eval-TC-001-1797192970', 6), ('eval-TC-001-1797193600', 6), ('eval-TC-002-1797192089', 12), ('eval-TC-002-1797192379', 12), ('eval-TC-002-1797192978', 5), ('eval-TC-002-1797193608', 12), ('eval-TC-003-1797192113', 14), ('eval-TC-003-1797192403', 16), ('eval-TC-003-1797192545', 16), ('eval-TC-003-1797192597', 12), ('eval-TC-003-1797192636', 16), ('eval-TC-003-1797193634', 16), ('eval-TC-003-1797193778', 22), ('eval-TC-003-1797193857', 16), ('eval-TC-003-1797193917', 22), ('eval-TC-004-1797192147', 6), ('eval-TC-004-1797192446', 6), ('eval-TC-004-1797193675', 6), ('eval-TC-005-1797192157', 6), ('eval-TC-005-1797192456', 6), ('eval-TC-005-1797193685', 6), ('hitl-approve', 17), ('hitl-edit', 11), ('hitl-reject', 17), ('persist-001', 10), ('persist-002', 6)]

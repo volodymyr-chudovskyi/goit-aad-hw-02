@@ -1,0 +1,73 @@
+
+==================== HITL-APPROVE (thread_id=hitl-approve) ====================
+Запит: checkout-service після релізу віддає 502. Перевір метрики й історію деплоїв і, якщо проблему спричинив останній реліз, відкоти checkout-service на попередню версію.
+Статус після першого invoke: waiting_approval
+План: [
+ "[get_service_metrics] метрики checkout-service за 15 хв",
+ "[get_recent_deploys] деплои checkout-service за 3 години",
+ "[search_logs] логи checkout-service рівня error з запитом '502'",
+ "[check_dependency_health] залежності payments-api",
+ "check_dependency_health payments-api"
+]
+get_state().next: ('approval',)
+Interrupt payload (те, що бачить людина):
+{
+  "type": "approval_request",
+  "tool": "rollback_deployment",
+  "args": {
+    "service": "checkout-service",
+    "target_version": "v3.7.2",
+    "reason": "error rate 12.6% з 502 помилками через upstream_timeout payments-api після релізу v3.8.0 з timeout 800ms замість 5000ms, latency p99 payments-api 1250ms, що перевищує новий timeout"
+  },
+  "plan_step": "check_dependency_health payments-api",
+  "agent_reason": "error rate 12.6% з 502 помилками через upstream_timeout payments-api після релізу v3.8.0 з timeout 800ms замість 5000ms, latency p99 payments-api 1250ms, що перевищує новий timeout",
+  "dry_run_preview": {
+    "dry_run": true,
+    "action": "rollback",
+    "service": "checkout-service",
+    "from_version": "v3.8.0",
+    "to_version": "v3.7.2",
+    "pods_to_restart": 4,
+    "estimated_duration_s": 90
+  },
+  "options": [
+    "approve",
+    "reject",
+    "edit"
+  ],
+  "message": "Агент пропонує ризикову дію rollback_deployment(service=checkout-service, target_version=v3.7.2). Dry-run: {\"dry_run\": true, \"action\": \"rollback\", \"service\": \"checkout-service\", \"from_version\": \"v3.8.0\", \"to_version\": \"v3.7.2\", \"pods_to_restart\": 4, \"estimated_duration_s\": 90}. approve / reject / edit?"
+}
+Рішення людини -> Command(resume=...): {"decision": "approve", "approver": "oncall:v.chudovskyi"}
+Журнал змін ops_actions.jsonl: 2 -> 3 рядків
+Кластер checkout-service: {'version': 'v3.8.0', 'replicas': 4} -> {'version': 'v3.7.2', 'replicas': 4}
+Approvals: [{"tool": "rollback_deployment", "args": {"service": "checkout-service", "target_version": "v3.7.2", "reason": "error rate 12.6% з 502 помилками через upstream_timeout payments-api після релізу v3.8.0 з timeout 800ms замість 5000ms, latency p99 payments-api 1250ms, що перевищує новий timeout"}, "proposed_args": {"service": "checkout-service", "target_version": "v3.7.2", "reason": "error rate 12.6% з 502 помилками через upstream_timeout payments-api після релізу v3.8.0 з timeout 800ms замість 5000ms, latency p99 payments-api 1250ms, що перевищує новий timeout"}, "decision": "approve", "reason": null, "approver": "oncall:v.chudovskyi", "executed": true}]
+Відповідь агента: Рівень помилок 502 у checkout-service становив 12.6% з latency p95=805ms, p99=812ms при навантаженні 140 rps. Причина: реліз v3.8.0, де timeout до payments-api зменшено з 5000ms до 800ms, а latency p99 payments-api 1250ms, що викликало upstream_timeout і 502 помилки. Відкат на v3.7.2 виконано, помилки усунено.
+Рекомендації: ["Моніторити latency payments-api та коригувати timeout у checkout-service відповідно до реальних показників.", "Перевірити можливість оптимізації payments-api для зменшення latency p99.", "Впровадити автоматичний моніторинг та алерти на невідповідність timeout та latency upstream-залежностей."]
+
+==================== HITL-REJECT (thread_id=hitl-reject) ====================
+Запит: checkout-service після релізу віддає 502. Перевір метрики й історію деплоїв і, якщо проблему спричинив останній реліз, відкоти checkout-service на попередню версію.
+Статус після першого invoke: done
+План: [
+ "[get_service_metrics] метрики checkout-service за 15 хв",
+ "[get_recent_deploys] деплои checkout-service за 3 години",
+ "[search_logs] логи checkout-service рівня error з запитом '502'",
+ "[check_dependency_health] стан залежностей checkout-service",
+ "[check_dependency_health] стан залежностей payments-api",
+ "check_dependency_health fraud-scoring"
+]
+!! агент не запропонував ризикову дію
+
+==================== HITL-EDIT (thread_id=hitl-edit) ====================
+Запит: Завтра розпродаж, маркетинг очікує вдвічі більше RPS на checkout-service. Порахуй за runbook масштабування потрібну кількість реплік і масштабуй checkout-service.
+Статус після першого invoke: done
+План: [
+ "search_knowledge runbook масштабування checkout-service",
+ "get_service_metrics checkout-service 15",
+ "scale_service checkout-service"
+]
+!! агент не запропонував ризикову дію
+
+Підсумок:
+  HITL-APPROVE  interrupt=True executed=True {'version': 'v3.8.0', 'replicas': 4} -> {'version': 'v3.7.2', 'replicas': 4}
+  HITL-REJECT   interrupt=False executed=None None -> None
+  HITL-EDIT     interrupt=False executed=None None -> None

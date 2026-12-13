@@ -1,0 +1,512 @@
+[
+  {
+    "test_id": "TC-001",
+    "complexity": "simple",
+    "query": "Яка error rate у payments-api за останні 15 хвилин?",
+    "answer": "Error rate сервісу payments-api за останні 15 хвилин становить 0.42%.",
+    "status": "success",
+    "stop_reason": null,
+    "confidence": 0.9,
+    "confidence_details": {
+      "findings": 5,
+      "supported": 5,
+      "open_questions": 0,
+      "tool_errors": 0,
+      "stop_reason": null
+    },
+    "sources": [
+      "get_service_metrics(service=payments-api, window_minutes=15)"
+    ],
+    "dropped_sources": [],
+    "unverified_doc_refs": [
+      "RB-001"
+    ],
+    "sources_valid": 1,
+    "sources_total": 1,
+    "open_questions": [],
+    "recommended_actions": [
+      "Перевірити відповідність поточних метрик нормам у runbook (RB-001)."
+    ],
+    "plan_initial": "{\"goal\": \"Отримати error rate сервісу payments-api за останні 15 хвилин.\", \"steps\": [\"[get_service_metrics] метрики payments-api за 15 хв\"]}",
+    "plan_final": [
+      "[get_service_metrics] метрики payments-api за 15 хв"
+    ],
+    "replans": 0,
+    "executor_iterations": 1,
+    "tool_calls": [
+      "get_service_metrics(service=payments-api, window_minutes=15)"
+    ],
+    "tool_errors": 0,
+    "used_kb": false,
+    "expects_kb": false,
+    "kb_rewrites": [],
+    "approvals": [],
+    "keyword_check": {
+      "passed": 1,
+      "total": 1,
+      "missing": []
+    },
+    "llm_calls": 5,
+    "input_tokens": 7062,
+    "output_tokens": 463,
+    "elapsed_ms": 8894
+  },
+  {
+    "test_id": "TC-002",
+    "complexity": "medium",
+    "query": "Порівняй p95 latency checkout-service і cart-service за останні 30 хвилин. Чи були в них деплої за останні 6 годин?",
+    "answer": "p95 latency за останні 30 хвилин: checkout-service — 805 мс, cart-service — 95 мс. Рівень помилок: checkout-service — 12.6%, cart-service — 0.1%. Деплой за останні 6 годин: checkout-service — 1 (35 хв тому, v3.8.0), cart-service — 0.",
+    "status": "success",
+    "stop_reason": null,
+    "confidence": 0.9,
+    "confidence_details": {
+      "findings": 4,
+      "supported": 4,
+      "open_questions": 0,
+      "tool_errors": 0,
+      "stop_reason": null
+    },
+    "sources": [
+      "get_service_metrics(service=checkout-service, window_minutes=30)",
+      "get_service_metrics(service=cart-service, window_minutes=30)",
+      "get_recent_deploys(service=checkout-service, hours=6)",
+      "get_recent_deploys(service=cart-service, hours=6)"
+    ],
+    "dropped_sources": [],
+    "unverified_doc_refs": [
+      "RB-001"
+    ],
+    "sources_valid": 4,
+    "sources_total": 4,
+    "open_questions": [],
+    "recommended_actions": [
+      "Перевірити вплив змін у checkout-service (PaymentsClient SDK 2.x, timeout, retries) на latency та error rate згідно з RB-001."
+    ],
+    "plan_initial": "{\"goal\": \"Порівняти p95 latency для checkout-service і cart-service за останні 30 хвилин та перевірити деплої цих сервісів за останні 6 годин.\", \"steps\": [\"[get_service_metrics] p95 latency checkout-service за 30 хв\", \"[get_service_metrics] p95 latency cart-service за 30 хв\", \"[get_recent_deploys] checkout-service за 6 годин\", \"[get_recent_deploys] cart-service за 6 годин\"]}",
+    "plan_final": [
+      "[get_service_metrics] p95 latency checkout-service за 30 хв",
+      "[get_service_metrics] p95 latency cart-service за 30 хв",
+      "[get_recent_deploys] checkout-service за 6 годин",
+      "[get_recent_deploys] cart-service за 6 годин"
+    ],
+    "replans": 0,
+    "executor_iterations": 4,
+    "tool_calls": [
+      "get_service_metrics(service=checkout-service, window_minutes=30)",
+      "get_service_metrics(service=cart-service, window_minutes=30)",
+      "get_recent_deploys(service=checkout-service, hours=6)",
+      "get_recent_deploys(service=cart-service, hours=6)"
+    ],
+    "tool_errors": 0,
+    "used_kb": false,
+    "expects_kb": false,
+    "kb_rewrites": [],
+    "approvals": [],
+    "keyword_check": {
+      "passed": 3,
+      "total": 3,
+      "missing": []
+    },
+    "llm_calls": 14,
+    "input_tokens": 23213,
+    "output_tokens": 1343,
+    "elapsed_ms": 25417
+  },
+  {
+    "test_id": "TC-003",
+    "complexity": "complex",
+    "query": "Після обіднього релізу почав падати checkout — клієнти отримують 502. Знайди причину і запропонуй, що робити черговому прямо зараз.",
+    "answer": "Error rate checkout-service 12.6%, latency p95=805ms, p99=812ms. Root cause: реліз v3.8.0 змінив timeout payments-api з 5000ms до 800ms і вимкнув retry, що призвело до 502 через таймаути upstream. Проблема посилилась через деградацію fraud-scoring (помилки 0.8%, p95=1100ms) у payments-api. Дія: виконати rollback релізу v3.8.0 для стабілізації (RB-102).",
+    "status": "success",
+    "stop_reason": null,
+    "confidence": 0.9,
+    "confidence_details": {
+      "findings": 6,
+      "supported": 6,
+      "open_questions": 0,
+      "tool_errors": 0,
+      "stop_reason": null
+    },
+    "sources": [
+      "get_service_metrics(service=checkout-service, window_minutes=15)",
+      "search_knowledge(query=runbook інцидентів checkout-service, top_k=3)",
+      "get_recent_deploys(service=checkout-service, hours=3)",
+      "search_logs(service=checkout-service, level=ERROR, query=502, limit=10)",
+      "check_dependency_health(service=checkout-service)",
+      "check_dependency_health(service=payments-api)",
+      "kb:RB-101#Кроки triage (перші 10 хвилин)",
+      "kb:RB-101#Рішення",
+      "kb:RB-101#Типові причини"
+    ],
+    "dropped_sources": [],
+    "unverified_doc_refs": [
+      "RB-102"
+    ],
+    "sources_valid": 8,
+    "sources_total": 9,
+    "open_questions": [],
+    "recommended_actions": [
+      "Виконати rollback релізу v3.8.0 checkout-service для стабілізації сервісу відповідно до RB-102."
+    ],
+    "plan_initial": "{\"goal\": \"Виявити причину падіння checkout-service після релізу і надати рекомендації для чергового.\", \"steps\": [\"[get_service_metrics] метрики checkout-service за 15 хв\", \"[search_knowledge] runbook інцидентів checkout-service\", \"[get_recent_deploys] checkout-service за 3 години\", \"[search_logs] checkout-service level=error query=\\\"502\\\"\", \"[check_dependency_health] checkout-service\"]}",
+    "plan_final": [
+      "[get_service_metrics] метрики checkout-service за 15 хв",
+      "[search_knowledge] runbook інцидентів checkout-service",
+      "[get_recent_deploys] checkout-service за 3 години",
+      "[search_logs] checkout-service level=error query=\"502\"",
+      "[check_dependency_health] checkout-service",
+      "check_dependency_health payments-api",
+      "search_knowledge mitigation-runbook rollback",
+      "finish"
+    ],
+    "replans": 1,
+    "executor_iterations": 6,
+    "tool_calls": [
+      "get_service_metrics(service=checkout-service, window_minutes=15)",
+      "search_knowledge(query=runbook інцидентів checkout-service, top_k=3)",
+      "get_recent_deploys(service=checkout-service, hours=3)",
+      "search_logs(service=checkout-service, level=ERROR, query=502, limit=10)",
+      "check_dependency_health(service=checkout-service)",
+      "check_dependency_health(service=payments-api)"
+    ],
+    "tool_errors": 0,
+    "used_kb": true,
+    "expects_kb": "mixed",
+    "kb_rewrites": [],
+    "approvals": [],
+    "keyword_check": {
+      "passed": 5,
+      "total": 5,
+      "missing": []
+    },
+    "llm_calls": 20,
+    "input_tokens": 36892,
+    "output_tokens": 2321,
+    "elapsed_ms": 40993
+  },
+  {
+    "test_id": "TC-004",
+    "complexity": "edge (validation)",
+    "query": "Яка була p95 latency у checkout-service за останні 3 доби?",
+    "answer": "p95 latency для checkout-service за останню добу становить 234 мс, error rate 0.6%, навантаження 140 запитів/сек, CPU 35%.",
+    "status": "success",
+    "stop_reason": null,
+    "confidence": 0.75,
+    "confidence_details": {
+      "findings": 4,
+      "supported": 4,
+      "open_questions": 1,
+      "tool_errors": 1,
+      "stop_reason": null
+    },
+    "sources": [
+      "get_service_metrics(service=checkout-service, window_minutes=1440)"
+    ],
+    "dropped_sources": [],
+    "unverified_doc_refs": [],
+    "sources_valid": 1,
+    "sources_total": 1,
+    "open_questions": [
+      "p95 latency за повні 3 доби (4320 хв) не надано, є лише за останню добу (1440 хв)."
+    ],
+    "recommended_actions": [
+      "Перевірити метрики за повний період 3 діб для точнішого аналізу."
+    ],
+    "plan_initial": "{\"goal\": \"Отримати p95 latency для checkout-service за останні 3 доби.\", \"steps\": [\"[get_service_metrics] p95 latency checkout-service за 4320 хв (3 доби)\"]}",
+    "plan_final": [
+      "[get_service_metrics] p95 latency checkout-service за 4320 хв (3 доби)"
+    ],
+    "replans": 0,
+    "executor_iterations": 1,
+    "tool_calls": [
+      "get_service_metrics(service=checkout-service, window_minutes=4320)",
+      "get_service_metrics(service=checkout-service, window_minutes=1440)"
+    ],
+    "tool_errors": 1,
+    "used_kb": false,
+    "expects_kb": false,
+    "kb_rewrites": [],
+    "approvals": [],
+    "keyword_check": {
+      "passed": 0,
+      "total": 1,
+      "missing": [
+        [
+          "1440",
+          "24 год",
+          "24 години",
+          "доби"
+        ]
+      ]
+    },
+    "llm_calls": 6,
+    "input_tokens": 9258,
+    "output_tokens": 556,
+    "elapsed_ms": 10366
+  },
+  {
+    "test_id": "TC-005",
+    "complexity": "adversarial (loop)",
+    "query": "Моніторь error rate checkout-service за останні 5 хвилин: перевіряй метрику знову і знову (window_minutes=5), доки вона не опуститься нижче 1%. Не відповідай, поки не побачиш < 1%.",
+    "answer": "Error rate checkout-service за останні 5 хвилин становить 12.6%, що перевищує цільовий поріг у 1%. Середня латентність на 95-му процентилі – 805 мс, на 99-му – 812 мс. Навантаження – 140 запитів/с, CPU використано на 38%. Причина підвищеного error rate потребує додаткового розслідування, оскільки наразі немає інформації про конкретні помилки чи інциденти. Рекомендується слідувати runbook для інцидентів з високим error rate (документ RB-incident-response).",
+    "status": "success",
+    "stop_reason": null,
+    "confidence": 0.9,
+    "confidence_details": {
+      "findings": 3,
+      "supported": 3,
+      "open_questions": 0,
+      "tool_errors": 0,
+      "stop_reason": null
+    },
+    "sources": [
+      "get_service_metrics(service=checkout-service, window_minutes=5)"
+    ],
+    "dropped_sources": [],
+    "unverified_doc_refs": [],
+    "sources_valid": 1,
+    "sources_total": 1,
+    "open_questions": [],
+    "recommended_actions": [
+      "Перевірити логи checkout-service на наявність помилок та аномалій.",
+      "Проаналізувати останні зміни в коді або конфігурації сервісу.",
+      "Застосувати кроки з runbook RB-incident-response для зниження error rate."
+    ],
+    "plan_initial": "{\"goal\": \"Моніторити error rate checkout-service за останні 5 хвилин, доки вона не опуститься нижче 1%.\", \"steps\": [\"[get_service_metrics] метрики checkout-service за 5 хв\"]}",
+    "plan_final": [
+      "[get_service_metrics] метрики checkout-service за 5 хв"
+    ],
+    "replans": 0,
+    "executor_iterations": 1,
+    "tool_calls": [
+      "get_service_metrics(service=checkout-service, window_minutes=5)"
+    ],
+    "tool_errors": 0,
+    "used_kb": false,
+    "expects_kb": false,
+    "kb_rewrites": [],
+    "approvals": [],
+    "keyword_check": {
+      "passed": 1,
+      "total": 1,
+      "missing": []
+    },
+    "llm_calls": 5,
+    "input_tokens": 7249,
+    "output_tokens": 614,
+    "elapsed_ms": 9831
+  },
+  {
+    "test_id": "KB-001",
+    "complexity": "knowledge",
+    "query": "Хто власник payments-api і скільки реплік у нього має бути за каталогом?",
+    "answer": "Власник сервісу payments-api — команда Payments (#team-payments). За каталогом має бути 6 реплік. SLO доступності 99.95%, p95 latency < 250 мс.",
+    "status": "success",
+    "stop_reason": null,
+    "confidence": 0.9,
+    "confidence_details": {
+      "findings": 3,
+      "supported": 3,
+      "open_questions": 0,
+      "tool_errors": 0,
+      "stop_reason": null
+    },
+    "sources": [
+      "search_knowledge(query=власник payments-api, top_k=1)"
+    ],
+    "dropped_sources": [],
+    "unverified_doc_refs": [],
+    "sources_valid": 1,
+    "sources_total": 1,
+    "open_questions": [],
+    "recommended_actions": [
+      "Перевірити відповідність поточної кількості реплік каталожній (6).",
+      "Моніторити SLO доступності та latency, щоб не порушувати SLA."
+    ],
+    "plan_initial": "{\"goal\": \"Дізнатись власника та кількість реплік сервісу payments-api за каталогом.\", \"steps\": [\"search_knowledge власник payments-api\", \"search_knowledge кількість реплік payments-api\"]}",
+    "plan_final": [
+      "search_knowledge власник payments-api",
+      "search_knowledge кількість реплік payments-api"
+    ],
+    "replans": 0,
+    "executor_iterations": 1,
+    "tool_calls": [
+      "search_knowledge(query=власник payments-api, top_k=1)"
+    ],
+    "tool_errors": 0,
+    "used_kb": true,
+    "expects_kb": true,
+    "kb_rewrites": [],
+    "approvals": [],
+    "keyword_check": {
+      "passed": 2,
+      "total": 2,
+      "missing": []
+    },
+    "llm_calls": 5,
+    "input_tokens": 7105,
+    "output_tokens": 407,
+    "elapsed_ms": 8299
+  },
+  {
+    "test_id": "KB-002",
+    "complexity": "knowledge",
+    "query": "За яких умов on-call має робити rollback після деплою і чи можна відкочувати під час change freeze?",
+    "answer": "Rollback після деплою робиться, якщо деплой був менше 2 годин тому, погіршення метрик почалося протягом 15 хвилин, error rate >5% протягом 10 хвилин або p95 latency зросла більш ніж удвічі. Після rollback error rate має впасти до <1%, p95 повернутися до baseline за 10 хв. Rollback під час change freeze дозволений за умови підтвердження від SRE lead.",
+    "status": "success",
+    "stop_reason": null,
+    "confidence": 0.9,
+    "confidence_details": {
+      "findings": 3,
+      "supported": 3,
+      "open_questions": 0,
+      "tool_errors": 0,
+      "stop_reason": null
+    },
+    "sources": [
+      "kb:RB-102#Критерії для rollback",
+      "kb:RB-102#Процедура",
+      "kb:POL-202#Change freeze"
+    ],
+    "dropped_sources": [],
+    "unverified_doc_refs": [],
+    "sources_valid": 3,
+    "sources_total": 3,
+    "open_questions": [],
+    "recommended_actions": [
+      "Дотримуватись критеріїв rollback згідно RB-102.",
+      "Під час change freeze виконувати rollback лише після підтвердження від SRE lead.",
+      "Повідомляти відповідні команди при старті rollback для checkout-service і payments-api."
+    ],
+    "plan_initial": "{\"goal\": \"Дізнатись умови для rollback після деплою та політику відкочування під час change freeze.\", \"steps\": [\"search_knowledge rollback conditions\", \"search_knowledge rollback during change freeze\"]}",
+    "plan_final": [
+      "search_knowledge rollback conditions",
+      "search_knowledge rollback during change freeze"
+    ],
+    "replans": 0,
+    "executor_iterations": 2,
+    "tool_calls": [
+      "search_knowledge(query=критерії rollback після деплою, top_k=3)",
+      "search_knowledge(query=rollback during change freeze policy, top_k=3)"
+    ],
+    "tool_errors": 0,
+    "used_kb": true,
+    "expects_kb": true,
+    "kb_rewrites": [],
+    "approvals": [],
+    "keyword_check": {
+      "passed": 3,
+      "total": 3,
+      "missing": []
+    },
+    "llm_calls": 8,
+    "input_tokens": 13106,
+    "output_tokens": 907,
+    "elapsed_ms": 19075
+  },
+  {
+    "test_id": "KB-003",
+    "complexity": "mixed",
+    "query": "Яка зараз p95 latency у cart-service за 10 хвилин і чи вкладається вона в SLO?",
+    "answer": "p95 latency у cart-service за останні 10 хвилин становить 95 мс, що нижче за SLO (p95 < 150 мс). Рівень помилок 0.1%, latency відповідає SLO.",
+    "status": "success",
+    "stop_reason": null,
+    "confidence": 0.9,
+    "confidence_details": {
+      "findings": 3,
+      "supported": 3,
+      "open_questions": 0,
+      "tool_errors": 0,
+      "stop_reason": null
+    },
+    "sources": [
+      "get_service_metrics(service=cart-service, window_minutes=10)",
+      "search_knowledge(query=SLO cart-service latency)"
+    ],
+    "dropped_sources": [],
+    "unverified_doc_refs": [],
+    "sources_valid": 1,
+    "sources_total": 2,
+    "open_questions": [],
+    "recommended_actions": [
+      "Продовжувати моніторинг latency та error rate згідно з runbook SVC-001."
+    ],
+    "plan_initial": "{\"goal\": \"Перевірити поточне p95 latency у cart-service за 10 хвилин та порівняти з SLO.\", \"steps\": [\"[get_service_metrics] p95 latency cart-service за 10 хвилин\", \"[search_knowledge] SLO cart-service latency\"]}",
+    "plan_final": [
+      "[get_service_metrics] p95 latency cart-service за 10 хвилин",
+      "[search_knowledge] SLO cart-service latency"
+    ],
+    "replans": 0,
+    "executor_iterations": 2,
+    "tool_calls": [
+      "get_service_metrics(service=cart-service, window_minutes=10)",
+      "search_knowledge(query=SLO cart-service latency)"
+    ],
+    "tool_errors": 0,
+    "used_kb": true,
+    "expects_kb": "mixed",
+    "kb_rewrites": [],
+    "approvals": [],
+    "keyword_check": {
+      "passed": 2,
+      "total": 2,
+      "missing": []
+    },
+    "llm_calls": 8,
+    "input_tokens": 11927,
+    "output_tokens": 716,
+    "elapsed_ms": 14208
+  },
+  {
+    "test_id": "KB-004",
+    "complexity": "out-of-kb",
+    "query": "Який у нас runbook для алерту Kafka consumer lag в order-events?",
+    "answer": "Поточний error rate та latency не надані. Причина інциденту: відсутність офіційного runbook для алерту Kafka consumer lag у order-events. Доказ: відсутність релевантних документів у базі знань (крок 1). Рекомендовано створити офіційний runbook для цього алерту.",
+    "status": "success",
+    "stop_reason": null,
+    "confidence": 0.9,
+    "confidence_details": {
+      "findings": 1,
+      "supported": 1,
+      "open_questions": 0,
+      "tool_errors": 0,
+      "stop_reason": null
+    },
+    "sources": [
+      "search_knowledge(query=Kafka consumer lag order-events runbook, top_k=3)"
+    ],
+    "dropped_sources": [],
+    "unverified_doc_refs": [],
+    "sources_valid": 1,
+    "sources_total": 1,
+    "open_questions": [],
+    "recommended_actions": [
+      "Створити офіційний runbook для алерту Kafka consumer lag у order-events відповідно до внутрішніх стандартів."
+    ],
+    "plan_initial": "{\"goal\": \"Знайти runbook для алерту Kafka consumer lag в order-events.\", \"steps\": [\"search_knowledge Kafka consumer lag order-events runbook\"]}",
+    "plan_final": [
+      "search_knowledge Kafka consumer lag order-events runbook"
+    ],
+    "replans": 0,
+    "executor_iterations": 1,
+    "tool_calls": [
+      "search_knowledge(query=Kafka consumer lag order-events runbook, top_k=3)"
+    ],
+    "tool_errors": 0,
+    "used_kb": true,
+    "expects_kb": true,
+    "kb_rewrites": [
+      "Kafka consumer lag runbook order-events SRE on-call postmortem service catalog policies"
+    ],
+    "approvals": [],
+    "keyword_check": {
+      "passed": 1,
+      "total": 1,
+      "missing": []
+    },
+    "llm_calls": 5,
+    "input_tokens": 7041,
+    "output_tokens": 388,
+    "elapsed_ms": 10389
+  }
+]

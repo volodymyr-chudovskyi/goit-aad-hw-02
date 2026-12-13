@@ -1,0 +1,203 @@
+{
+  "thread_a": {
+    "thread_id": "persist-001",
+    "query": "Після обіднього релізу почав падати checkout — клієнти отримують 502. Знайди причину і запропонуй, що робити черговому прямо зараз.",
+    "next": [],
+    "checkpoint_id": "1f1f7348-d353-6318-8008-a433ccb5fdc2",
+    "checkpoints_in_history": 10,
+    "plan": [
+      "get_service_metrics checkout-service за 15 хв",
+      "search_knowledge \"checkout-service інцидент 502 post-deploy\"",
+      "get_recent_deploys checkout-service за 3 години",
+      "search_logs checkout-service error \"502\"",
+      "check_dependency_health checkout-service"
+    ],
+    "current_step": 3,
+    "results": [
+      "Крок 1 (get_service_metrics checkout-service за 15 хв): За останні 15 хвилин сервіс checkout-service показав підвищений рівень помилок — 12.6%, при цьому 99-й п",
+      "Крок 2 (search_knowledge \"checkout-service інцидент 502 post-deploy\"): Знайдено релевантний документ RB-101, який описує інциденти 502 у checkout-service. Помил",
+      "Крок 3 (get_recent_deploys checkout-service за 3 години): За останні 3 години у сервісі checkout-service відбувся один реліз версії v3.8.0, який було задеплоєно"
+    ],
+    "completed": true,
+    "has_final": true
+  },
+  "thread_b": {
+    "thread_id": "persist-002",
+    "query": "Яка error rate у payments-api за останні 15 хвилин?",
+    "next": [],
+    "checkpoint_id": "1f1f7349-38ec-6b20-8004-198eaa8ca90b",
+    "checkpoints_in_history": 6,
+    "plan": [
+      "[get_service_metrics] error rate payments-api за 15 хв"
+    ],
+    "current_step": 1,
+    "results": [
+      "Крок 1 ([get_service_metrics] error rate payments-api за 15 хв): За останні 15 хвилин error rate сервісу payments-api становить 0.42%. Середній час відповіді на"
+    ],
+    "completed": true,
+    "has_final": true
+  },
+  "unknown_thread_state_empty": true,
+  "db_threads": [
+    [
+      "eval-KB-001-1797192166",
+      6
+    ],
+    [
+      "eval-KB-001-1797192466",
+      6
+    ],
+    [
+      "eval-KB-001-1797193695",
+      6
+    ],
+    [
+      "eval-KB-002-1797192173",
+      8
+    ],
+    [
+      "eval-KB-002-1797192474",
+      8
+    ],
+    [
+      "eval-KB-002-1797193703",
+      8
+    ],
+    [
+      "eval-KB-003-1797192187",
+      8
+    ],
+    [
+      "eval-KB-003-1797192490",
+      8
+    ],
+    [
+      "eval-KB-003-1797193722",
+      8
+    ],
+    [
+      "eval-KB-004-1797192200",
+      6
+    ],
+    [
+      "eval-KB-004-1797192504",
+      6
+    ],
+    [
+      "eval-KB-004-1797193737",
+      6
+    ],
+    [
+      "eval-TC-001-1797192080",
+      6
+    ],
+    [
+      "eval-TC-001-1797192370",
+      6
+    ],
+    [
+      "eval-TC-001-1797192970",
+      6
+    ],
+    [
+      "eval-TC-001-1797193600",
+      6
+    ],
+    [
+      "eval-TC-002-1797192089",
+      12
+    ],
+    [
+      "eval-TC-002-1797192379",
+      12
+    ],
+    [
+      "eval-TC-002-1797192978",
+      5
+    ],
+    [
+      "eval-TC-002-1797193608",
+      12
+    ],
+    [
+      "eval-TC-003-1797192113",
+      14
+    ],
+    [
+      "eval-TC-003-1797192403",
+      16
+    ],
+    [
+      "eval-TC-003-1797192545",
+      16
+    ],
+    [
+      "eval-TC-003-1797192597",
+      12
+    ],
+    [
+      "eval-TC-003-1797192636",
+      16
+    ],
+    [
+      "eval-TC-003-1797193634",
+      16
+    ],
+    [
+      "eval-TC-003-1797193778",
+      22
+    ],
+    [
+      "eval-TC-003-1797193857",
+      16
+    ],
+    [
+      "eval-TC-003-1797193917",
+      22
+    ],
+    [
+      "eval-TC-004-1797192147",
+      6
+    ],
+    [
+      "eval-TC-004-1797192446",
+      6
+    ],
+    [
+      "eval-TC-004-1797193675",
+      6
+    ],
+    [
+      "eval-TC-005-1797192157",
+      6
+    ],
+    [
+      "eval-TC-005-1797192456",
+      6
+    ],
+    [
+      "eval-TC-005-1797193685",
+      6
+    ],
+    [
+      "hitl-approve",
+      17
+    ],
+    [
+      "hitl-edit",
+      11
+    ],
+    [
+      "hitl-reject",
+      17
+    ],
+    [
+      "persist-001",
+      10
+    ],
+    [
+      "persist-002",
+      6
+    ]
+  ]
+}

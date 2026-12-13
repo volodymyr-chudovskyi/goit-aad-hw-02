@@ -1,0 +1,140 @@
+
+==================== HITL-APPROVE (thread_id=hitl-approve) ====================
+Запит: checkout-service після релізу віддає 502. Перевір метрики й історію деплоїв і, якщо проблему спричинив останній реліз, відкоти checkout-service на попередню версію.
+Статус після першого invoke: waiting_approval
+План: [
+ "[get_service_metrics] метрики checkout-service за 15 хв",
+ "[get_recent_deploys] деплои checkout-service за 3 години",
+ "[search_logs] checkout-service error 502",
+ "[check_dependency_health] checkout-service",
+ "[check_dependency_health] payments-api",
+ "[rollback_deployment] checkout-service"
+]
+get_state().next: ('approval',)
+Interrupt payload (те, що бачить людина):
+{
+  "type": "approval_request",
+  "tool": "rollback_deployment",
+  "args": {
+    "service": "checkout-service",
+    "target_version": "v3.7.2",
+    "reason": "error rate 12.6% з 502 помилками після релізу v3.8.0, пов'язані з таймаутами payments-api через зменшення HTTP timeout до 800ms, підтверджено логами та метриками, а також деградацією fraud-scoring, що впливає на payments-api"
+  },
+  "plan_step": "[rollback_deployment] checkout-service",
+  "agent_reason": "error rate 12.6% з 502 помилками після релізу v3.8.0, пов'язані з таймаутами payments-api через зменшення HTTP timeout до 800ms, підтверджено логами та метриками, а також деградацією fraud-scoring, що впливає на payments-api",
+  "dry_run_preview": {
+    "dry_run": true,
+    "action": "rollback",
+    "service": "checkout-service",
+    "from_version": "v3.8.0",
+    "to_version": "v3.7.2",
+    "pods_to_restart": 4,
+    "estimated_duration_s": 90
+  },
+  "options": [
+    "approve",
+    "reject",
+    "edit"
+  ],
+  "message": "Агент пропонує ризикову дію rollback_deployment(service=checkout-service, target_version=v3.7.2). Dry-run: {\"dry_run\": true, \"action\": \"rollback\", \"service\": \"checkout-service\", \"from_version\": \"v3.8.0\", \"to_version\": \"v3.7.2\", \"pods_to_restart\": 4, \"estimated_duration_s\": 90}. approve / reject / edit?"
+}
+Рішення людини -> Command(resume=...): {"decision": "approve", "approver": "oncall:v.chudovskyi"}
+Журнал змін ops_actions.jsonl: 8 -> 9 рядків
+Кластер checkout-service: {'version': 'v3.8.0', 'replicas': 4} -> {'version': 'v3.7.2', 'replicas': 4}
+Approvals: [{"tool": "rollback_deployment", "args": {"service": "checkout-service", "target_version": "v3.7.2", "reason": "error rate 12.6% з 502 помилками після релізу v3.8.0, пов'язані з таймаутами payments-api через зменшення HTTP timeout до 800ms, підтверджено логами та метриками, а також деградацією fraud-scoring, що впливає на payments-api"}, "proposed_args": {"service": "checkout-service", "target_version": "v3.7.2", "reason": "error rate 12.6% з 502 помилками після релізу v3.8.0, пов'язані з таймаутами payments-api через зменшення HTTP timeout до 800ms, підтверджено логами та метриками, а також деградацією fraud-scoring, що впливає на payments-api"}, "decision": "approve", "reason": null, "approver": "oncall:v.chudovskyi", "executed": true}]
+Відповідь агента: Рівень помилок 502 у checkout-service становить 12.6%, latency p95=805ms, p99=812ms. Причина: реліз v3.8.0 зменшив HTTP timeout до payments-api до 800ms, що викликало таймаути через деградацію fraud-scoring у payments-api. Відкотили checkout-service на версію v3.7.2 згідно з runbook (rollback_deployment).
+Рекомендації: ["Відкотити checkout-service на версію v3.7.2, щоб відновити стабільність сервісу.", "Проаналізувати та усунути причини деградації fraud-scoring у payments-api.", "Переглянути параметри timeout та retries у checkout-service для уникнення подібних проблем у майбутньому."]
+
+==================== HITL-REJECT (thread_id=hitl-reject) ====================
+Запит: checkout-service після релізу віддає 502. Перевір метрики й історію деплоїв і, якщо проблему спричинив останній реліз, відкоти checkout-service на попередню версію.
+Статус після першого invoke: waiting_approval
+План: [
+ "[get_service_metrics] метрики checkout-service за 15 хв",
+ "[get_recent_deploys] деплої checkout-service за 3 години",
+ "[search_logs] логи checkout-service рівня error з 60 хв з запитом '502'",
+ "[check_dependency_health] стан залежностей checkout-service",
+ "check_dependency_health payments-api",
+ "rollback_deployment відкоти checkout-service на попередню версію"
+]
+get_state().next: ('approval',)
+Interrupt payload (те, що бачить людина):
+{
+  "type": "approval_request",
+  "tool": "rollback_deployment",
+  "args": {
+    "service": "checkout-service",
+    "target_version": "v3.7.2",
+    "reason": "error rate 12.6% з 502 помилками через таймаути payments-api після релізу v3.8.0, який зменшив HTTP timeout до 800ms, що співпало з деградацією fraud-scoring у payments-api (RB-102#Процедура)"
+  },
+  "plan_step": "rollback_deployment відкоти checkout-service на попередню версію",
+  "agent_reason": "error rate 12.6% з 502 помилками через таймаути payments-api після релізу v3.8.0, який зменшив HTTP timeout до 800ms, що співпало з деградацією fraud-scoring у payments-api (RB-102#Процедура)",
+  "dry_run_preview": {
+    "dry_run": true,
+    "action": "rollback",
+    "service": "checkout-service",
+    "from_version": "v3.8.0",
+    "to_version": "v3.7.2",
+    "pods_to_restart": 4,
+    "estimated_duration_s": 90
+  },
+  "options": [
+    "approve",
+    "reject",
+    "edit"
+  ],
+  "message": "Агент пропонує ризикову дію rollback_deployment(service=checkout-service, target_version=v3.7.2). Dry-run: {\"dry_run\": true, \"action\": \"rollback\", \"service\": \"checkout-service\", \"from_version\": \"v3.8.0\", \"to_version\": \"v3.7.2\", \"pods_to_restart\": 4, \"estimated_duration_s\": 90}. approve / reject / edit?"
+}
+Рішення людини -> Command(resume=...): {"decision": "reject", "approver": "oncall:v.chudovskyi", "reason": "change freeze розпродажу, SRE lead не дав другого підтвердження; команда Checkout за 10 хв викатить конфіг з timeout 5000 мс"}
+Журнал змін ops_actions.jsonl: 9 -> 9 рядків
+Кластер checkout-service: {'version': 'v3.8.0', 'replicas': 4} -> {'version': 'v3.8.0', 'replicas': 4}
+Approvals: [{"tool": "rollback_deployment", "args": {"service": "checkout-service", "target_version": "v3.7.2", "reason": "error rate 12.6% з 502 помилками через таймаути payments-api після релізу v3.8.0, який зменшив HTTP timeout до 800ms, що співпало з деградацією fraud-scoring у payments-api (RB-102#Процедура)"}, "proposed_args": {"service": "checkout-service", "target_version": "v3.7.2", "reason": "error rate 12.6% з 502 помилками через таймаути payments-api після релізу v3.8.0, який зменшив HTTP timeout до 800ms, що співпало з деградацією fraud-scoring у payments-api (RB-102#Процедура)"}, "decision": "reject", "reason": "change freeze розпродажу, SRE lead не дав другого підтвердження; команда Checkout за 10 хв викатить конфіг з timeout 5000 мс", "approver": "oncall:v.chudovskyi", "executed": false}]
+Відповідь агента: Рівень помилок у checkout-service 12.6% з 502 помилками через таймаути payments-api після релізу v3.8.0, який зменшив HTTP timeout до 800 мс. Деградація fraud-scoring у payments-api спричинила довгий хвіст латентності. Відкат релізу відхилено через change freeze, команда виконає зміну timeout до 5000 мс (RB-102).
+Рекомендації: ["Виконати зміну конфігурації timeout до 5000 мс у checkout-service, як планує команда.", "Моніторити стан fraud-scoring у payments-api та latency checkout-service після зміни timeout."]
+
+==================== HITL-EDIT (thread_id=hitl-edit) ====================
+Запит: Завтра розпродаж, маркетинг очікує вдвічі більше RPS на checkout-service. Порахуй за runbook масштабування потрібну кількість реплік і масштабуй checkout-service.
+Статус після першого invoke: waiting_approval
+План: [
+ "[search_knowledge] runbook масштабування checkout-service",
+ "[get_service_metrics] метрики checkout-service за 15 хв",
+ "[scale_service] масштабування checkout-service згідно рекомендацій runbook"
+]
+get_state().next: ('approval',)
+Interrupt payload (те, що бачить людина):
+{
+  "type": "approval_request",
+  "tool": "scale_service",
+  "args": {
+    "service": "checkout-service",
+    "replicas": 12,
+    "reason": "поточна помилковість 12.6%, p95 latency 805 мс, RPS 140, CPU 38%, рекомендації runbook RB-101 та обмеження масштабування RB-105"
+  },
+  "plan_step": "[scale_service] масштабування checkout-service згідно рекомендацій runbook",
+  "agent_reason": "поточна помилковість 12.6%, p95 latency 805 мс, RPS 140, CPU 38%, рекомендації runbook RB-101 та обмеження масштабування RB-105",
+  "dry_run_preview": {
+    "dry_run": true,
+    "action": "scale",
+    "service": "checkout-service",
+    "from_replicas": 4,
+    "to_replicas": 12,
+    "delta": 8,
+    "approx_extra_cost_usd_per_hour": 1.52
+  },
+  "options": [
+    "approve",
+    "reject",
+    "edit"
+  ],
+  "message": "Агент пропонує ризикову дію scale_service(service=checkout-service, replicas=12). Dry-run: {\"dry_run\": true, \"action\": \"scale\", \"service\": \"checkout-service\", \"from_replicas\": 4, \"to_replicas\": 12, \"delta\": 8, \"approx_extra_cost_usd_per_hour\": 1.52}. approve / reject / edit?"
+}
+Рішення людини -> Command(resume=...): {"decision": "edit", "approver": "oncall:v.chudovskyi", "args": {"replicas": 8}, "reason": "бюджет: 8 реплік вручну, решту добере HPA"}
+Журнал змін ops_actions.jsonl: 9 -> 10 рядків
+Кластер checkout-service: {'version': 'v3.8.0', 'replicas': 4} -> {'version': 'v3.8.0', 'replicas': 8}
+Approvals: [{"tool": "scale_service", "args": {"service": "checkout-service", "replicas": 8, "reason": "поточна помилковість 12.6%, p95 latency 805 мс, RPS 140, CPU 38%, рекомендації runbook RB-101 та обмеження масштабування RB-105"}, "proposed_args": {"service": "checkout-service", "replicas": 12, "reason": "поточна помилковість 12.6%, p95 latency 805 мс, RPS 140, CPU 38%, рекомендації runbook RB-101 та обмеження масштабування RB-105"}, "decision": "edit", "reason": "бюджет: 8 реплік вручну, решту добере HPA", "approver": "oncall:v.chudovskyi", "executed": true}]
+Відповідь агента: Поточна помилковість checkout-service 12.6%, p95 latency 805 мс, RPS 140, CPU 38%. За runbook RB-101 та обмеженнями RB-105 рекомендовано масштабувати до 12 реплік, але через бюджет вручну встановлено 8 реплік, решту добере HPA.
+Рекомендації: ["Моніторити метрики після масштабування, щоб HPA коректно добрав потрібну кількість реплік.", "Перевірити ефективність масштабування під час розпродажу, щоб уникнути перевантажень."]
+
+Підсумок:
+  HITL-APPROVE  interrupt=True executed=True {'version': 'v3.8.0', 'replicas': 4} -> {'version': 'v3.7.2', 'replicas': 4}
+  HITL-REJECT   interrupt=True executed=False {'version': 'v3.8.0', 'replicas': 4} -> {'version': 'v3.8.0', 'replicas': 4}
+  HITL-EDIT     interrupt=True executed=True {'version': 'v3.8.0', 'replicas': 4} -> {'version': 'v3.8.0', 'replicas': 8}

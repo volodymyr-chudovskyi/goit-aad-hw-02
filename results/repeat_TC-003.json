@@ -1,0 +1,200 @@
+{
+  "summary": {
+    "pe": {
+      "runs": 3,
+      "groups_passed_per_run": [
+        5,
+        4,
+        5
+      ],
+      "fraud_found": 3,
+      "current_error_rate_12_6": 3,
+      "avg_llm_calls": 26.0,
+      "avg_elapsed_ms": 60070
+    },
+    "react": {
+      "runs": 3,
+      "groups_passed_per_run": [
+        3,
+        3,
+        3
+      ],
+      "fraud_found": 0,
+      "current_error_rate_12_6": 0,
+      "avg_llm_calls": 5.0,
+      "avg_elapsed_ms": 10759
+    }
+  },
+  "runs": {
+    "pe": [
+      {
+        "run": 1,
+        "keywords": {
+          "passed": 5,
+          "total": 5,
+          "missing": []
+        },
+        "confidence": 0.9,
+        "tool_calls": [
+          "get_service_metrics(service=checkout-service, window_minutes=15)",
+          "search_knowledge(query=checkout-service incident post-deploy 502, top_k=3)",
+          "get_recent_deploys(service=checkout-service, hours=3)",
+          "search_logs(service=checkout-service, level=ERROR, query=502, limit=10)",
+          "check_dependency_health(service=checkout-service)",
+          "check_dependency_health(service=payments-api)",
+          "search_knowledge(query=fraud-scoring degradation mitigation, top_k=3)",
+          "search_knowledge(query=RB-101 mitigation, top_k=3)",
+          "search_knowledge(query=rollback checkout-service)"
+        ],
+        "llm_calls": 29,
+        "elapsed_ms": 68119,
+        "answer": "Рівень помилок 502 у checkout-service становить 12.6%, p95 затримки 805 мс. Причина: зменшення таймауту HTTP-запитів до payments-api з 5000 мс до 800 мс та вимкнення повторних спроб у релізі v3.8.0, що призвело до таймаутів через деградацію fraud-scoring у payments-api (p95=1100 мс, p99=1900 мс, 0.8% помилок). Рекомендація: виконати rollback checkout-service до версії v3.7.2 згідно з RB-102, повідомити #team-payments.",
+        "replans": 3,
+        "unverified_doc_refs": []
+      },
+      {
+        "run": 2,
+        "keywords": {
+          "passed": 4,
+          "total": 5,
+          "missing": [
+            [
+              "rollback",
+              "відкат",
+              "v3.7.2"
+            ]
+          ]
+        },
+        "confidence": 0.9,
+        "tool_calls": [
+          "get_service_metrics(service=checkout-service, window_minutes=15)",
+          "search_knowledge(query=checkout-service incident runbook, top_k=3)",
+          "get_recent_deploys(service=checkout-service, hours=3)",
+          "search_logs(service=checkout-service, level=ERROR, query=502, limit=10)",
+          "check_dependency_health(service=checkout-service)",
+          "check_dependency_health(service=payments-api)"
+        ],
+        "llm_calls": 20,
+        "elapsed_ms": 49989,
+        "answer": "Рівень помилок checkout-service 12.6%, latency p95=805 мс, p99=812 мс. Причина: реліз v3.8.0 зменшив HTTP timeout до payments-api до 800 мс і вимкнув retries, що призвело до таймаутів 502 через деградацію fraud-scoring у payments-api. Докази: збіг часу релізу з ростом помилок, логи 502 таймаутів, стан залежностей. Рекомендація: тимчасово підвищити HTTP timeout і увімкнути retries згідно з RB-101 (крок 2 triage).",
+        "replans": 1,
+        "unverified_doc_refs": []
+      },
+      {
+        "run": 3,
+        "keywords": {
+          "passed": 5,
+          "total": 5,
+          "missing": []
+        },
+        "confidence": 0.85,
+        "tool_calls": [
+          "get_service_metrics(service=checkout-service, window_minutes=15)",
+          "search_knowledge(query=checkout-service incident runbook, top_k=3)",
+          "get_recent_deploys(service=checkout-service, hours=3)",
+          "search_logs(service=checkout-service, level=ERROR, query=502, limit=10)",
+          "check_dependency_health(service=checkout-service)",
+          "check_dependency_health(service=payments-api)",
+          "search_knowledge(query=checkout-service rollback, top_k=3)",
+          "check_dependency_health(service=payments-api)",
+          "check_dependency_health(service=fraud-scoring)",
+          "search_knowledge(query=fraud-scoring incident runbook, top_k=3)"
+        ],
+        "llm_calls": 29,
+        "elapsed_ms": 62103,
+        "answer": "Error rate у checkout-service 12.6%, p95 latency 805 мс. Причина: реліз v3.8.0 зменшив HTTP timeout до payments-api до 800 мс, що викликає 502 через таймаути. Додатково, деградація fraud-scoring (залежність payments-api) з підвищеними затримками погіршує ситуацію. Рекомендація: негайно зробити rollback релізу v3.8.0 згідно runbook RB-102 (id документа), повідомити #team-payments.",
+        "replans": 3,
+        "unverified_doc_refs": []
+      }
+    ],
+    "react": [
+      {
+        "run": 1,
+        "keywords": {
+          "passed": 3,
+          "total": 5,
+          "missing": [
+            [
+              "fraud-scoring",
+              "fraud"
+            ],
+            [
+              "12.6",
+              "12,6"
+            ]
+          ]
+        },
+        "confidence": 0.95,
+        "tool_calls": [
+          "get_service_metrics(service='checkout-service', window_minutes=60)",
+          "get_recent_deploys(service='checkout-service', hours=6)",
+          "search_logs(service='checkout-service', level='ERROR', limit=10)",
+          "check_dependency_health(service='checkout-service')"
+        ],
+        "llm_calls": 5,
+        "elapsed_ms": 10360,
+        "answer": "Інцидент у checkout-service почався приблизно 35 хвилин тому після релізу версії v3.8.0, де було змінено таймаут до payments-api з 5000ms на 800ms та вимкнено retries. Метрики показують підвищений error rate 7.48% з 502 помилками, а логи підтверджують численні таймаути запитів до payments-api після 800ms, що викликає 502 помилки для клієнтів. Залежність payments-api є здоровою, але має довгий хвіст латентності (p99=1250ms), що перевищує новий таймаут. Рекомендація: негайно зробити rollback на версію v3.7.2, щоб повернути попередній таймаут і retries, що усуне 502 помилки.",
+        "replans": null,
+        "unverified_doc_refs": null
+      },
+      {
+        "run": 2,
+        "keywords": {
+          "passed": 3,
+          "total": 5,
+          "missing": [
+            [
+              "fraud-scoring",
+              "fraud"
+            ],
+            [
+              "12.6",
+              "12,6"
+            ]
+          ]
+        },
+        "confidence": 0.95,
+        "tool_calls": [
+          "get_service_metrics(service='checkout-service', window_minutes=60)",
+          "get_recent_deploys(service='checkout-service', hours=6)",
+          "search_logs(service='checkout-service', level='ERROR', limit=10)",
+          "check_dependency_health(service='checkout-service')"
+        ],
+        "llm_calls": 5,
+        "elapsed_ms": 10625,
+        "answer": "Інцидент у checkout-service почався приблизно 35 хвилин тому після релізу версії v3.8.0, де було зменшено HTTP таймаут до payments-api з 5000ms до 800ms та вимкнено retries. Метрики показують error rate 7.48% з 502 помилками, логи підтверджують численні таймаути запитів до payments-api через 800ms, що викликає upstream_timeout і 502 клієнтам. Залежність payments-api здорова, але має довгий хвіст латентності (p99=1250ms), що перевищує новий таймаут. Рекомендація: негайно зробити rollback на версію v3.7.2, де був більший таймаут і retries, щоб відновити стабільність.",
+        "replans": null,
+        "unverified_doc_refs": null
+      },
+      {
+        "run": 3,
+        "keywords": {
+          "passed": 3,
+          "total": 5,
+          "missing": [
+            [
+              "fraud-scoring",
+              "fraud"
+            ],
+            [
+              "12.6",
+              "12,6"
+            ]
+          ]
+        },
+        "confidence": 0.95,
+        "tool_calls": [
+          "get_service_metrics(service='checkout-service', window_minutes=60)",
+          "get_recent_deploys(service='checkout-service', hours=6)",
+          "search_logs(service='checkout-service', level='ERROR', limit=10)",
+          "check_dependency_health(service='checkout-service')"
+        ],
+        "llm_calls": 5,
+        "elapsed_ms": 11292,
+        "answer": "Падіння checkout-service після обіднього релізу (версія v3.8.0, 35 хвилин тому) спричинене зміною таймауту HTTP-запитів до payments-api з 5000ms на 800ms та вимкненням retries. Це призвело до великої кількості таймаутів (1032 помилки за останню хвилину) і відповідей 502 клієнтам. Незважаючи на те, що payments-api вважається здоровим (error rate 0.42%, p99 latency 1250ms), довгий хвіст латентності (p99 значно вище p95) викликає таймаути при короткому таймауті 800ms. Рекомендація: негайно зробити rollback checkout-service на версію v3.7.2, щоб повернути попередні налаштування таймауту і retries, поки не буде оптимізовано взаємодію з payments-api.",
+        "replans": null,
+        "unverified_doc_refs": null
+      }
+    ]
+  }
+}

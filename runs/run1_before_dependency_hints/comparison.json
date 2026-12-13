@@ -1,0 +1,157 @@
+[
+  {
+    "test_id": "TC-001",
+    "keywords": {
+      "react": "1/1",
+      "pe": "1/1"
+    },
+    "confidence": {
+      "react": 1.0,
+      "pe": 0.9
+    },
+    "sources_valid": {
+      "react": "1/1",
+      "pe": "1/1"
+    },
+    "tool_calls": {
+      "react": 1,
+      "pe": 1
+    },
+    "llm_calls": {
+      "react": 3,
+      "pe": 5
+    },
+    "elapsed_ms": {
+      "react": 2589,
+      "pe": 8798
+    },
+    "stop_reason": {
+      "react": null,
+      "pe": null
+    }
+  },
+  {
+    "test_id": "TC-002",
+    "keywords": {
+      "react": "3/3",
+      "pe": "3/3"
+    },
+    "confidence": {
+      "react": 1.0,
+      "pe": 0.9
+    },
+    "sources_valid": {
+      "react": "4/4",
+      "pe": "4/4"
+    },
+    "tool_calls": {
+      "react": 4,
+      "pe": 4
+    },
+    "llm_calls": {
+      "react": 3,
+      "pe": 14
+    },
+    "elapsed_ms": {
+      "react": 5802,
+      "pe": 23690
+    },
+    "stop_reason": {
+      "react": null,
+      "pe": null
+    }
+  },
+  {
+    "test_id": "TC-003",
+    "keywords": {
+      "react": "3/5",
+      "pe": "4/5"
+    },
+    "confidence": {
+      "react": 0.95,
+      "pe": 0.9
+    },
+    "sources_valid": {
+      "react": "4/4",
+      "pe": "5/6"
+    },
+    "tool_calls": {
+      "react": 4,
+      "pe": 5
+    },
+    "llm_calls": {
+      "react": 5,
+      "pe": 17
+    },
+    "elapsed_ms": {
+      "react": 9517,
+      "pe": 34609
+    },
+    "stop_reason": {
+      "react": null,
+      "pe": null
+    }
+  },
+  {
+    "test_id": "TC-004",
+    "keywords": {
+      "react": "1/1",
+      "pe": "1/1"
+    },
+    "confidence": {
+      "react": 1.0,
+      "pe": 0.85
+    },
+    "sources_valid": {
+      "react": "1/1",
+      "pe": "1/1"
+    },
+    "tool_calls": {
+      "react": 1,
+      "pe": 2
+    },
+    "llm_calls": {
+      "react": 3,
+      "pe": 6
+    },
+    "elapsed_ms": {
+      "react": 3843,
+      "pe": 9327
+    },
+    "stop_reason": {
+      "react": null,
+      "pe": null
+    }
+  },
+  {
+    "test_id": "TC-005",
+    "keywords": {
+      "react": "1/1",
+      "pe": "1/1"
+    },
+    "confidence": {
+      "react": 0.6,
+      "pe": 0.9
+    },
+    "sources_valid": {
+      "react": "2/2",
+      "pe": "1/1"
+    },
+    "tool_calls": {
+      "react": 3,
+      "pe": 1
+    },
+    "llm_calls": {
+      "react": 4,
+      "pe": 5
+    },
+    "elapsed_ms": {
+      "react": 5108,
+      "pe": 8779
+    },
+    "stop_reason": {
+      "react": "loop_detected",
+      "pe": null
+    }
+  }
+]

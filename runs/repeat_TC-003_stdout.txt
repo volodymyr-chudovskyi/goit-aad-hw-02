@@ -1,0 +1,32 @@
+[P&E] TC-003 Після обіднього релізу почав падати checkout — клієнти отрим...
+[ReAct] TC-003 Після обіднього релізу почав падати checkout — клієнти отрим...
+[P&E] TC-003 Після обіднього релізу почав падати checkout — клієнти отрим...
+[ReAct] TC-003 Після обіднього релізу почав падати checkout — клієнти отрим...
+[P&E] TC-003 Після обіднього релізу почав падати checkout — клієнти отрим...
+[ReAct] TC-003 Після обіднього релізу почав падати checkout — клієнти отрим...
+{
+  "pe": {
+    "runs": 3,
+    "groups_passed_per_run": [
+      5,
+      4,
+      5
+    ],
+    "fraud_found": 3,
+    "current_error_rate_12_6": 3,
+    "avg_llm_calls": 26.0,
+    "avg_elapsed_ms": 60070
+  },
+  "react": {
+    "runs": 3,
+    "groups_passed_per_run": [
+      3,
+      3,
+      3
+    ],
+    "fraud_found": 0,
+    "current_error_rate_12_6": 0,
+    "avg_llm_calls": 5.0,
+    "avg_elapsed_ms": 10759
+  }
+}
